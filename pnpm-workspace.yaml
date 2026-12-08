@@ -13,10 +13,11 @@ minimumReleaseAge: 4320
 # Cada una con el aviso y el camino por el que llega; se quita cuando la
 # dependencia que la trae ya pide una versión corregida.
 overrides:
-  # GHSA-g3hv-75wg-m249. Llega vía eslint-config-next (@typescript-eslint/
+  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 y
+  # GHSA-hqmv-qgp3-jx75. Llega vía eslint-config-next (@typescript-eslint/
   # typescript-estree pide minimatch 10). La rama 3.x no está afectada y se
-  # queda como está. Quitar cuando typescript-estree pida minimatch 11.
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  # queda como está. Quitar cuando typescript-estree pida minimatch >=11.0.8.
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
 
 # pnpm bloquea por defecto los scripts de instalación y exige decidir uno a uno.
 # unrs-resolver compila el binario que usa el resolver de eslint-config-next.
