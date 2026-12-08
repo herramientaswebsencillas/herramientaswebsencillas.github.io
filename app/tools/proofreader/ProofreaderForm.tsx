@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useState, useRef, useCallback, JSX } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import ToolPage from "@/components/ToolPage";
 import {
   ExternalServiceError,
   fetchJson,
@@ -238,9 +239,8 @@ export default function ProofreaderForm({
   const isAtLimit = charCount >= MAX_CHARS;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-12">
-      {header}
-      <div className="mx-auto max-w-2xl rounded-3xl border border-gray-100 bg-surface p-8 shadow-xl">
+    <ToolPage header={header} guide={guide} width="2xl">
+      <div className="rounded-3xl border border-gray-100 bg-surface p-8 shadow-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <label
             htmlFor="language-select"
@@ -344,7 +344,6 @@ export default function ProofreaderForm({
           . El texto que ingreses para corregir se comparte con este servicio.
         </p>
       </div>
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

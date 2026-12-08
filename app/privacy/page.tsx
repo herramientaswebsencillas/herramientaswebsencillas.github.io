@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 // Actualizar al cambiar qué datos salen del navegador o hacia dónde.
-const LAST_UPDATED = "28 de septiembre de 2026";
+const LAST_UPDATED = "7 de diciembre de 2026";
 
 /* Mantener esta lista alineada con los dominios de connect-src en
    lib/csp.mjs, con los servicios que nombran los Términos de uso y con la tabla "Servicios externos" del README. */
@@ -40,7 +40,7 @@ const EXTERNAL_SERVICES = [
     tool: "Voz a texto",
     href: "/tools/speech-to-text",
     service: "El proveedor de tu navegador",
-    data: "El audio del micrófono, en Chrome y Edge, que lo reconocen en sus servidores.",
+    data: "El audio del micrófono, en Chrome y Edge, que lo reconocen en sus servidores. Si el navegador puede reconocer el idioma en tu equipo, la herramienta lo ofrece y entonces el audio no sale de él.",
   },
   {
     tool: "Texto a voz",
@@ -52,7 +52,7 @@ const EXTERNAL_SERVICES = [
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#f8fafc]">
+    <main className="min-h-screen bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 py-20">
         <div className="bg-surface rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-10">
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-6">Privacidad</h1>

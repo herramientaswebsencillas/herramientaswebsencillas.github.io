@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import ToolPage from "@/components/ToolPage";
 import { randomString } from "@/lib/random";
 import { copyLabel, useCopy } from "@/lib/useCopy";
 
@@ -58,9 +59,8 @@ export default function RandomStringForm({
   const copyToClipboard = () => copy(result);
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12 px-4">
-      {header}
-      <div className="max-w-md mx-auto bg-surface rounded-3xl shadow-xl border border-gray-100 p-8">
+    <ToolPage header={header} guide={guide} width="md">
+      <div className="bg-surface rounded-3xl shadow-xl border border-gray-100 p-8">
         <div className="mb-8">
           <div className="flex justify-between mb-2">
             <label
@@ -155,7 +155,6 @@ export default function RandomStringForm({
           </div>
         )}
       </div>
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import FieldLabel from "@/components/FieldLabel";
+import ToolPage from "@/components/ToolPage";
 import { MAX_MONTHS, calculateLoan, monthsError, type AmortizationSystem } from "@/lib/finance";
 
 /** `header` y `guide` son la cabecera (ToolHeader) y la guía de uso
@@ -38,10 +40,8 @@ export default function LoanCalculatorForm({
   const termError = monthsError(months);
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4 md:px-10">
-      {header}
-
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <ToolPage header={header} guide={guide} width="6xl">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* COLUMNA IZQUIERDA: CONFIGURACIÓN */}
         <div className="bg-surface p-8 rounded-3xl shadow-lg border border-slate-200 h-fit">
           <h2 className="text-xl font-black text-slate-800 mb-6 uppercase tracking-tight flex items-center gap-2">
@@ -63,12 +63,7 @@ export default function LoanCalculatorForm({
 
           <div className="space-y-5">
             <div>
-              <label
-                htmlFor="loan-1"
-                className="block text-xs font-bold text-slate-500 uppercase mb-1"
-              >
-                Monto del Préstamo ($)
-              </label>
+              <FieldLabel htmlFor="loan-1">Monto del Préstamo ($)</FieldLabel>
               <input
                 id="loan-1"
                 type="number"
@@ -80,12 +75,7 @@ export default function LoanCalculatorForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="loan-2"
-                  className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                >
-                  Tasa Anual %
-                </label>
+                <FieldLabel htmlFor="loan-2">Tasa Anual %</FieldLabel>
                 <input
                   id="loan-2"
                   type="number"
@@ -95,12 +85,7 @@ export default function LoanCalculatorForm({
                 />
               </div>
               <div>
-                <label
-                  htmlFor="loan-3"
-                  className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                >
-                  Plazo (Meses)
-                </label>
+                <FieldLabel htmlFor="loan-3">Plazo (Meses)</FieldLabel>
                 <input
                   id="loan-3"
                   type="number"
@@ -118,12 +103,7 @@ export default function LoanCalculatorForm({
 
             <div className="space-y-4">
               <div>
-                <label
-                  htmlFor="loan-4"
-                  className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                >
-                  Sistema de Pago
-                </label>
+                <FieldLabel htmlFor="loan-4">Sistema de Pago</FieldLabel>
                 <select
                   id="loan-4"
                   value={amortizationSystem}
@@ -138,12 +118,7 @@ export default function LoanCalculatorForm({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label
-                    htmlFor="loan-5"
-                    className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                  >
-                    Gastos Extra ($)
-                  </label>
+                  <FieldLabel htmlFor="loan-5">Gastos Extra ($)</FieldLabel>
                   <input
                     id="loan-5"
                     type="number"
@@ -153,12 +128,7 @@ export default function LoanCalculatorForm({
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="loan-6"
-                    className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                  >
-                    Impuestos (%)
-                  </label>
+                  <FieldLabel htmlFor="loan-6">Impuestos (%)</FieldLabel>
                   <input
                     id="loan-6"
                     type="number"
@@ -394,7 +364,6 @@ export default function LoanCalculatorForm({
           </div>
         </div>
       </div>
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

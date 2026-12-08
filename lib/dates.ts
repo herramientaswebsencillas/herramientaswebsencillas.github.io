@@ -48,7 +48,7 @@ export function formatWhileTyping(value: string) {
 
 /* Días de calendario, no periodos de 24 h: con horario de verano hay días de
    23 y de 25 horas, así que se redondea el cociente. */
-export function diffInDays(from: Date, to: Date) {
+function diffInDays(from: Date, to: Date) {
   return Math.round((to.getTime() - from.getTime()) / MS_PER_DAY);
 }
 
@@ -60,7 +60,7 @@ export function addMonths(date: Date, months: number) {
 }
 
 /** Meses completos entre dos fechas, contando el calendario real. */
-export function diffInMonths(from: Date, to: Date) {
+function diffInMonths(from: Date, to: Date) {
   const estimate = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
 
   // El estimado se pasa cuando el día del mes destino aún no ha llegado.

@@ -27,7 +27,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#f8fafc]">
+    <main className="min-h-screen bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 py-20">
         <div className="bg-surface rounded-2xl shadow-sm border border-slate-100 p-8 sm:p-10">
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight mb-6">

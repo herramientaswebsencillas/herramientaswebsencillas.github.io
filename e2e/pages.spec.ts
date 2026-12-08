@@ -67,7 +67,10 @@ test("el sitemap lista todas las páginas y robots.txt lo enlaza", async ({ requ
 
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain(
-    "Sitemap: https://herramientaswebsencillas.github.io/sitemap.xml"
+  const robotsText = await robots.text();
+  expect(robotsText).toContain("Sitemap: https://herramientaswebsencillas.github.io/sitemap.xml");
+  // Proyectos con repositorio propio publicados en un subdirectorio.
+  expect(robotsText).toContain(
+    "Sitemap: https://herramientaswebsencillas.github.io/youtube-playlist-analyzer/sitemap.xml"
   );
 });

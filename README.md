@@ -6,7 +6,7 @@ El sitio se genera como export estático (`output: 'export'`) y se publica en Gi
 
 ## Requisitos
 
-- **Node.js 24 o superior**. La versión de referencia está en `.nvmrc` (con nvm: `nvm use`) y es la que usa el CI. `@types/node` va en la misma versión mayor, para que los tipos no ofrezcan APIs que esa versión no tiene; al cambiar de Node se actualizan juntos.
+- **Node.js 26 o superior**. La versión de referencia está en `.nvmrc` (con nvm: `nvm use`) y es la que usa el CI. `@types/node` va en la misma versión mayor, para que los tipos no ofrezcan APIs que esa versión no tiene; al cambiar de Node se actualizan juntos.
 - **pnpm**. Si no lo tienes, actívalo con `corepack enable`; la versión está fijada en el campo `packageManager` de `package.json`.
 
 ## Comandos útiles
@@ -23,7 +23,6 @@ El sitio se genera como export estático (`output: 'export'`) y se publica en Gi
 - **Pruebas E2E**: `pnpm test:e2e` — Playwright abre cada página del build y revisa su accesibilidad; hace falta `pnpm build` antes y, la primera vez, `pnpm exec playwright install chromium`. Con `E2E_BASE_URL=https://herramientaswebsencillas.github.io pnpm test:e2e e2e/smoke.spec.ts` se prueban sobre el sitio publicado, como hace el monitoreo diario
 - **Peso del JavaScript**: `pnpm size` — comprueba el presupuesto de `.size-limit.mjs` sobre `out/`; hace falta `pnpm build` antes
 
-
 ## Estructura relevante
 
 - `app/` — directorio principal de la aplicación (Next.js app router)
@@ -32,12 +31,13 @@ El sitio se genera como export estático (`output: 'export'`) y se publica en Gi
 - `app/privacy/` — qué herramientas envían datos a servicios externos
 - `app/terms/` — términos de uso: servicio sin garantías, resultados orientativos y servicios de terceros
 - `app/tools/` — cada subcarpeta contiene una herramienta con su `page.tsx` y el componente del formulario
-- `components/` — componentes compartidos: `Navbar.tsx`, `ToolHeader.tsx` (título y subtítulo de cada herramienta, con el nombre del catálogo), `ToolGuide.tsx` ("Cómo se usa" y preguntas frecuentes, con sus datos estructurados), `JsonLd.tsx` y `ErrorMessage.tsx`, el mensaje de error en línea que usan las herramientas en lugar de `alert()`
+- `components/` — componentes compartidos: `Navbar.tsx`, `ToolHeader.tsx` (título y subtítulo de cada herramienta, con el nombre del catálogo), `ToolGuide.tsx` ("Cómo se usa" y preguntas frecuentes, con sus datos estructurados), `JsonLd.tsx` y `ErrorMessage.tsx`, el mensaje de error en línea que usan las herramientas en lugar de `alert()`. Las piezas de los formularios: `ToolPage.tsx` (fondo, márgenes y ancho de cada herramienta, con su cabecera y su guía), `Panel.tsx` (tarjeta con cabecera de color), `CopyButton.tsx` (botón "Copiar" sobre un resultado) y `FieldLabel.tsx` (etiqueta de un campo)
 - `lib/tools.ts` — catálogo de herramientas y categorías: de ahí salen la página de inicio, el `<title>` y el `<h1>` de cada herramienta (`toolMetadata`, `ToolHeader`) y el sitemap
 - `lib/toolGuides.ts` — pasos de uso y preguntas frecuentes de cada herramienta
 - `lib/site.ts` — dirección y nombre del sitio, y `pageMetadata`, que da a cada página su URL canónica sin perder los datos comunes de Open Graph
 - `lib/currencies.ts` — nombres de divisas en español, usados por el conversor
 - `lib/csp.mjs` — la Content Security Policy del sitio (ver "Seguridad")
+- `lib/jsonLd.ts` — convierte los datos estructurados en el texto del `<script type="application/ld+json">` que renderiza `JsonLd.tsx`, sin que ningún texto pueda cerrar la etiqueta
 - `lib/files.ts` — límites de tamaño (por archivo y en total), decodificación de Base64 y descargas de las herramientas de archivos
 - `lib/base64.ts` — conversión entre Base64, bytes y texto UTF-8, compartida por los conversores y el encriptador
 - `lib/useCopy.ts` — hook para copiar al portapapeles; el botón dice si se copió o si el navegador no lo permitió
@@ -45,7 +45,7 @@ El sitio se genera como export estático (`output: 'export'`) y se publica en Gi
 - `lib/*.ts` — lógica pura de las herramientas (fechas, finanzas, romanos, aleatorios, cifrado, binario, traducción, texto a voz), separada de los componentes y probada en `lib/*.test.ts`
 - `lib/cipher.fixtures.ts` — textos cifrados fijos del formato `v2:`, compartidos por las pruebas unitarias y las E2E (ver "Compatibilidad")
 - `lib/external.ts` — `fetchJson`, que hace cada petición a un servicio externo con su espera máxima y su mensaje de error, y la validación de las respuestas; `lib/external.live.test.ts` los consulta de verdad para el monitoreo diario
-- `e2e/` — pruebas con Playwright sobre el export estático: `smoke.spec.ts` recorre todas las páginas, `pages.spec.ts` revisa su accesibilidad con axe (WCAG 2.1 AA), que cada herramienta se titule como en el catálogo y el sitemap, y `tools.spec.ts` prueba los flujos de archivos, de servicios externos (con respuestas simuladas), del encriptador y de la calculadora de fechas. `site.ts` define contra qué sitio corren
+- `e2e/` — pruebas con Playwright sobre el export estático: `smoke.spec.ts` recorre todas las páginas, `pages.spec.ts` revisa su accesibilidad con axe (WCAG 2.1 AA), que cada herramienta se titule como en el catálogo y el sitemap, y `tools.spec.ts` prueba los flujos de archivos, de servicios externos (con respuestas simuladas), del encriptador y de la calculadora de fechas. `site.ts` define contra qué sitio corren y `watch.ts` hace fallar cualquier prueba ante una violación de CSP o un error en la página, y corta las peticiones a otros dominios
 - `scripts/serve-out.mjs` — servidor estático de `out/` para `pnpm start` y las pruebas E2E
 - `scripts/csp-hashes.mjs` — inserta la CSP con hashes en cada HTML de `out/` después de `next build`
 - `scripts/third-party-licenses.mjs` — reúne en `out/third-party-licenses.txt` las licencias de las dependencias de producción, que el minificador quita del JavaScript; lo enlazan "Acerca de" y los Términos de uso
@@ -70,7 +70,7 @@ El sitio se genera como export estático (`output: 'export'`) y se publica en Gi
    }
    ```
 
-   El formulario recibe `header` y `guide` (la guía de uso, `<ToolGuide slug="<slug>" />`) y los coloca arriba y al final de su `<main>`. Ambos se renderizan aquí, en el servidor, y no dentro del formulario: si los importara un componente `"use client"`, el catálogo y las guías acabarían en el JavaScript de cada herramienta.
+   El formulario recibe `header` y `guide` (la guía de uso, `<ToolGuide slug="<slug>" />`) y se los pasa a `<ToolPage header={header} guide={guide} width="3xl">`, que pone el fondo y los márgenes comunes; dentro van sus secciones, normalmente en `<Panel>`. Ambos se renderizan aquí, en el servidor, y no dentro del formulario: si los importara un componente `"use client"`, el catálogo y las guías acabarían en el JavaScript de cada herramienta.
 2. Añade una entrada al array de la categoría correspondiente en `lib/tools.ts`:
 
    ```ts
@@ -103,7 +103,7 @@ Las peticiones salen del navegador de cada visitante, no de un servidor propio, 
 
 **Si un servicio falla o cambia.** Las respuestas pasan por los validadores de `lib/external.ts` antes de llegar a la interfaz. Como React muestra todo como texto y la CSP solo admite scripts propios, una respuesta maliciosa no puede ejecutar código. Lo peor que puede hacer es traer datos falsos, y los mal formados se descartan: tasas no positivas, correcciones que apuntan fuera del texto o avisos de cuota disfrazados de traducción. Si un servicio cae, solo su herramienta muestra un error; el resto del sitio sigue igual.
 
-El workflow `.github/workflows/external-apis.yml` consulta cada día los tres servicios (`pnpm test:apis` lo hace en local) y pasa las pruebas de humo sobre el sitio publicado, que abren cada página con su JavaScript y fallan ante cualquier error, violación de CSP o fallo de SRI. Si algo falla, avisa por correo. Ante un fallo:
+El workflow `.github/workflows/external-apis.yml` consulta cada día los tres servicios (`pnpm test:apis` lo hace en local) y pasa las pruebas de humo sobre el sitio publicado, que abren cada página con su JavaScript y fallan ante cualquier error, violación de CSP o fallo de SRI. Si algo falla, abre un issue *Falla el monitoreo diario (External APIs)* con el enlace a la ejecución, o comenta el que siga abierto, y lo cierra solo cuando una ejecución vuelve a pasar. Un issue abierto con ese título significa que algo lleva al menos un día en rojo. Ante un fallo:
 
 1. Mira qué prueba falló en el registro del workflow. Si fue algo pasajero, la siguiente ejecución diaria pasará sola.
 
@@ -145,11 +145,23 @@ Que el extremo ausente sea hoy es lo que hace útil al enlace corto: `?hasta=25/
 
 El sitio se publica como HTML estático, así que buscadores y agentes de IA leen el contenido sin ejecutar JavaScript. Todo sale del catálogo de `lib/tools.ts`:
 
-- `app/sitemap.ts` y `app/robots.ts` generan `/sitemap.xml` y `/robots.txt`. `robots.txt` permite todos los rastreadores, incluidos los de IA.
+- `app/sitemap.ts` y `app/robots.ts` generan `/sitemap.xml` y `/robots.txt`. `robots.txt` permite todos los rastreadores, incluidos los de IA. Como los rastreadores solo leen el `robots.txt` de la raíz del dominio, también declara los sitemaps de los proyectos que se publican en un subdirectorio desde su propio repositorio (`PROJECT_SITEMAPS` en `app/robots.ts`, hoy `youtube-playlist-analyzer`).
 - Cada página declara su URL canónica y su `og:url` con `pageMetadata` (`lib/site.ts`). GitHub Pages sirve el mismo contenido en `/ruta` y `/ruta.html`, y la canónica evita que cuenten como duplicados.
 - Cada herramienta lleva su guía de `lib/toolGuides.ts` y datos estructurados (WebApplication y FAQPage); el inicio, los de WebSite y la lista de herramientas.
 
 `e2e/pages.spec.ts` comprueba la canónica, los datos estructurados y el sitemap de cada página. Para ver cómo se indexa el sitio y enviar el sitemap están Google Search Console y Bing Webmaster Tools; Bing alimenta además la búsqueda de ChatGPT y Copilot.
+
+### Rendimiento
+
+Objetivos de rendimiento percibido (Core Web Vitals), en el percentil 75 de las visitas, que es como los evalúa Google:
+
+| Métrica | Qué mide | Objetivo |
+|---|---|---|
+| LCP | Cuánto tarda en verse el contenido principal | ≤ 2,5 s |
+| INP | Cuánto tarda la página en responder a un clic o una tecla | ≤ 200 ms |
+| CLS | Cuánto se mueve el contenido mientras carga | ≤ 0,1 |
+
+El CI vigila el peso del JavaScript (`pnpm size`), que es lo que más los afecta en este sitio, pero no los mide. Para comprobarlos, revisa el informe *Core Web Vitals* de Search Console (con datos de visitas reales, cuando hay tráfico suficiente) o pasa por [PageSpeed Insights](https://pagespeed.web.dev/) el inicio y las herramientas más pesadas (Unir PDF, Dividir PDF y el conversor de divisas) después de un cambio de diseño o de dependencias. Un objetivo incumplido se trata como un error.
 
 ## Despliegue
 
@@ -176,7 +188,7 @@ Si hace falta volver ya, en la pestaña **Actions** abre la ejecución de un com
 
 ## Dependencias
 
-`pnpm audit --audit-level=high` corre en cada pull request, antes de cada publicación y cada día en `external-apis.yml`. Un aviso alto bloquea el despliegue. Para resolverlo:
+`pnpm audit --audit-level=high` corre en cada pull request, antes de cada publicación y cada día en `external-apis.yml`. Un aviso alto bloquea el despliegue y también el auto-merge de Dependabot, porque sus PR no pasan el check `build`. Esta auditoría es la vigilancia de referencia: las alertas de Dependabot de la pestaña **Security** no siempre muestran los mismos avisos (en diciembre de 2026 no mostraron los de cross-spawn que `pnpm audit` sí detectó). Para resolverlo:
 
 1. Si la dependencia directa ya trae la versión corregida, actualízala (o integra el PR de Dependabot). Las dependencias peer que pnpm instala por su cuenta, como `vite` para `vitest`, no se actualizan con `pnpm update`; por eso `vite` está declarada en `devDependencies`.
 2. Si el aviso está en una dependencia transitiva, fuerza la versión corregida en `overrides` de `pnpm-workspace.yaml`, con el aviso y el camino por el que llega en un comentario. Quita el override cuando la dependencia directa ya la traiga.
@@ -193,6 +205,10 @@ Los PR de Dependabot con parches o versiones menores se fusionan solos cuando pa
 Lo hace el job `automerge` de `nextjs.yml`, que corre después de `build`. Fusiona con el `GITHUB_TOKEN` y luego lanza el mismo workflow sobre `main` con `gh workflow run`, porque un merge hecho con ese token no dispara el push a `main`. Por eso el job de despliegue usa `github.event_name != 'pull_request'` y no `== 'push'`: así también publica en los lanzamientos manuales. CodeQL no vuelve a correr sobre `main` tras esos merges; lo cubre su análisis semanal.
 
 Si el merge falla (por ejemplo, porque el análisis de CodeQL del PR todavía no termina, que también es obligatorio en `main`), el PR se queda abierto: vuelve a lanzar el job `automerge` desde la ejecución del PR o intégralo a mano.
+
+El check `build` es obligatorio para integrar en `main` (ruleset *Checks en PR*) y cubre lint, formato, auditoría de dependencias, pruebas unitarias, compilación con chequeo de tipos, peso del JavaScript y pruebas E2E. Nada se fusiona solo sin pasar todo eso.
+
+Los PR de personas también pueden fusionarse solos: el ajuste *Allow auto-merge* del repositorio está activo. Con *Enable auto-merge* en el PR (o `gh pr merge --auto --merge`), GitHub lo integra cuando pasan `build` y el análisis de CodeQL, y la rama se borra con el ajuste de arriba.
 
 `@cantoo/pdf-lib` es a propósito el fork mantenido de `pdf-lib`, que dejó de publicar versiones en 2022.
 

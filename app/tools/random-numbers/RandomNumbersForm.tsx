@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import ToolPage from "@/components/ToolPage";
 import { RandomRangeError, randomInt, randomUniqueInts } from "@/lib/random";
 import { copyLabel, useCopy } from "@/lib/useCopy";
 
@@ -52,9 +53,8 @@ export default function RandomNumbersForm({
   const copyToClipboard = () => copy(result.join(", "));
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12 px-4">
-      {header}
-      <div className="max-w-md mx-auto bg-surface rounded-3xl shadow-xl border border-gray-100 p-8">
+    <ToolPage header={header} guide={guide} width="md">
+      <div className="bg-surface rounded-3xl shadow-xl border border-gray-100 p-8">
         <div className="space-y-6 mb-8">
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -168,7 +168,6 @@ export default function RandomNumbersForm({
           </div>
         )}
       </div>
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

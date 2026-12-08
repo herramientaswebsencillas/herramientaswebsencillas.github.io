@@ -122,7 +122,7 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       {
         question: "¿Dónde se procesa mi voz?",
         answer:
-          "En Chrome y Edge, el audio se reconoce en los servidores del navegador, no en este sitio. Este sitio no guarda ni el audio ni el texto.",
+          "En Chrome y Edge, el audio se reconoce en los servidores del navegador, no en este sitio. Si el navegador puede reconocer el idioma en tu equipo, la herramienta ofrece hacerlo así y el audio no sale de él. Este sitio no guarda ni el audio ni el texto.",
       },
     ],
   },
