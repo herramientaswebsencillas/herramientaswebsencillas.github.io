@@ -7,9 +7,13 @@
 # un vistazo al HTML no detectaría. El job check hace una consulta real a cada
 # servicio con lib/external.live.test.ts. El job audit ejecuta el mismo
 # `pnpm audit` que el despliegue: un aviso nuevo en una dependencia se conoce
-# el mismo día, y no cuando hace falta publicar algo y el CI lo bloquea. Si algo falla, GitHub
-# envía un correo a quien modificó por última vez este archivo (notificaciones
-# de Actions activas en la cuenta).
+# el mismo día, y no cuando hace falta publicar algo y el CI lo bloquea.
+#
+# Si algo falla, el job alert abre un issue (o comenta el que siga abierto)
+# con el enlace a la ejecución, y el job resolve lo cierra cuando una
+# ejecución vuelve a pasar. El correo de GitHub solo le llega a quien modificó
+# por última vez este archivo y es fácil de pasar por alto: un aviso de
+# seguridad estuvo así seis días en rojo, bloqueando los PR de Dependabot.
 #
 # GitHub desactiva los workflows programados de un repositorio público tras
 # 60 días sin actividad (ver "Servicios externos" en el README).
@@ -77,3 +81,59 @@ jobs:
           install: "false"
       - name: Audit dependencies
         run: pnpm audit --audit-level=high
+
+  # Solo en las ejecuciones programadas o manuales: en un pull request el
+  # fallo ya se ve en el propio PR. El issue abierto se busca por su título,
+  # así que cada racha de fallos queda en uno solo. Los valores llegan por env
+  # y no se interpolan en el script, como recomienda GitHub.
+  alert:
+    needs: [published, check, audit]
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Falla el monitoreo diario (External APIs)
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PUBLISHED: ${{ needs.published.result }}
+          CHECK: ${{ needs.check.result }}
+          AUDIT: ${{ needs.audit.result }}
+        run: |
+          body="Falló la ejecución $RUN_URL
+
+          - \`published\` (pruebas de humo del sitio publicado): $PUBLISHED
+          - \`check\` (LanguageTool, MyMemory y Frankfurter): $CHECK
+          - \`audit\` (avisos de seguridad de las dependencias): $AUDIT
+
+          Qué hacer: ver \"Servicios externos\", \"Dependencias\" y \"Rollback\" en el README. Este issue se cierra solo cuando una ejecución vuelva a pasar."
+          number="$(gh issue list --state open --limit 200 --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$TITLE" --body "$body"
+          fi
+
+  resolve:
+    needs: [published, check, audit]
+    if: success() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close the issue if one is open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Falla el monitoreo diario (External APIs)
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number="$(gh issue list --state open --limit 200 --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "Volvió a pasar en $RUN_URL"
+          fi

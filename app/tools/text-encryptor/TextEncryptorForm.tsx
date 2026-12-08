@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import ToolPage from "@/components/ToolPage";
 import { copyLabel, useCopy } from "@/lib/useCopy";
 import {
   CipherError,
@@ -73,146 +74,139 @@ export default function TextEncryptorForm({
   }
 
   return (
-    <main className="flex-1 flex flex-col items-center px-4 py-12 sm:py-20 bg-slate-950 min-h-screen">
-      {header}
+    <ToolPage header={header} guide={guide} width="2xl" tone="dark">
+      {/* Toggle encriptar / desencriptar */}
+      <div className="flex items-center gap-1 mb-6 p-1 rounded-lg border border-slate-800 bg-slate-900 w-fit">
+        <button
+          type="button"
+          onClick={() => swapMode("encrypt")}
+          className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+            mode === "encrypt"
+              ? "bg-teal-400 text-slate-950"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          Encriptar
+        </button>
+        <button
+          type="button"
+          onClick={() => swapMode("decrypt")}
+          className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+            mode === "decrypt"
+              ? "bg-teal-400 text-slate-950"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          Desencriptar
+        </button>
+      </div>
 
-      <div className="w-full max-w-2xl mx-auto">
-        {/* Toggle encriptar / desencriptar */}
-        <div className="flex items-center gap-1 mb-6 p-1 rounded-lg border border-slate-800 bg-slate-900 w-fit">
-          <button
-            type="button"
-            onClick={() => swapMode("encrypt")}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
+      <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 space-y-5">
+        {/* Texto de entrada */}
+        <label className="block">
+          <span className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wide">
+            {mode === "encrypt" ? "Texto a encriptar" : "Texto encriptado"}
+          </span>
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={
               mode === "encrypt"
-                ? "bg-teal-400 text-slate-950"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Encriptar
-          </button>
-          <button
-            type="button"
-            onClick={() => swapMode("decrypt")}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
-              mode === "decrypt"
-                ? "bg-teal-400 text-slate-950"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Desencriptar
-          </button>
+                ? "Escribe el mensaje que quieres proteger…"
+                : "Pega aquí el texto encriptado…"
+            }
+            rows={4}
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-slate-100 outline-none focus:border-teal-400 resize-y"
+          />
+        </label>
+
+        {/* Frase secreta */}
+        <label className="block">
+          <span className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wide">
+            Frase secreta
+          </span>
+          <div className="relative">
+            <input
+              type={showPassphrase ? "text" : "password"}
+              value={passphrase}
+              onChange={(e) => setPassphrase(e.target.value)}
+              placeholder="Tu clave compartida"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 pr-20 text-slate-100 outline-none focus:border-teal-400"
+            />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => copy(passphrase, "passphrase")}
+                disabled={!passphrase}
+                className="text-slate-400 hover:text-teal-400 text-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500"
+              >
+                {copyLabel(statusOf("passphrase"), "copiar", "copiada ✓")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPassphrase((v) => !v)}
+                className="text-slate-400 hover:text-teal-400 text-xs cursor-pointer"
+              >
+                {showPassphrase ? "ocultar" : "ver"}
+              </button>
+            </div>
+          </div>
+          {showWeakWarning && (
+            <p aria-live="polite" className="mt-1.5 text-xs text-amber-300">
+              Esta frase es fácil de adivinar. Usa al menos {MIN_PASSPHRASE_LENGTH} caracteres, por
+              ejemplo varias palabras que no formen una frase conocida.
+            </p>
+          )}
+        </label>
+
+        {/* Indicador del formato */}
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2.5">
+          <p className="text-xs text-slate-200 whitespace-nowrap">{CURRENT_LABEL}</p>
+          <p className="text-[11px] text-slate-400 hidden sm:block max-w-[20rem] text-right">
+            {CURRENT_NOTE}
+          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6 space-y-5">
-          {/* Texto de entrada */}
-          <label className="block">
-            <span className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wide">
-              {mode === "encrypt" ? "Texto a encriptar" : "Texto encriptado"}
-            </span>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={
-                mode === "encrypt"
-                  ? "Escribe el mensaje que quieres proteger…"
-                  : "Pega aquí el texto encriptado…"
-              }
-              rows={4}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-slate-100 outline-none focus:border-teal-400 resize-y"
-            />
-          </label>
+        <button
+          type="button"
+          onClick={runCipher}
+          disabled={busy}
+          className="w-full rounded-lg bg-teal-400 text-slate-950 font-semibold py-3 hover:bg-teal-300 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+        >
+          {busy ? "Procesando…" : mode === "encrypt" ? "Encriptar texto" : "Desencriptar texto"}
+        </button>
 
-          {/* Frase secreta */}
-          <label className="block">
-            <span className="block text-xs text-slate-400 mb-1.5 uppercase tracking-wide">
-              Frase secreta
-            </span>
-            <div className="relative">
-              <input
-                type={showPassphrase ? "text" : "password"}
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-                placeholder="Tu clave compartida"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 pr-20 text-slate-100 outline-none focus:border-teal-400"
-              />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => copy(passphrase, "passphrase")}
-                  disabled={!passphrase}
-                  className="text-slate-400 hover:text-teal-400 text-xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500"
-                >
-                  {copyLabel(statusOf("passphrase"), "copiar", "copiada ✓")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPassphrase((v) => !v)}
-                  className="text-slate-400 hover:text-teal-400 text-xs cursor-pointer"
-                >
-                  {showPassphrase ? "ocultar" : "ver"}
-                </button>
-              </div>
+        {error && (
+          <ErrorMessage
+            tone="dark"
+            className="border border-red-900 bg-red-950/40 rounded-lg px-3.5 py-2.5"
+          >
+            {error}
+          </ErrorMessage>
+        )}
+
+        {result && (
+          <div className="rounded-lg border border-teal-900 bg-slate-950">
+            <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-800">
+              <span className="text-[11px] text-teal-400 uppercase tracking-wider">Resultado</span>
+              <button
+                type="button"
+                onClick={() => copy(result, "result")}
+                className="text-[11px] text-slate-400 hover:text-teal-400 cursor-pointer"
+              >
+                {copyLabel(statusOf("result"), "copiar", "copiado ✓")}
+              </button>
             </div>
-            {showWeakWarning && (
-              <p aria-live="polite" className="mt-1.5 text-xs text-amber-300">
-                Esta frase es fácil de adivinar. Usa al menos {MIN_PASSPHRASE_LENGTH} caracteres,
-                por ejemplo varias palabras que no formen una frase conocida.
-              </p>
-            )}
-          </label>
-
-          {/* Indicador del formato */}
-          <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2.5">
-            <p className="text-xs text-slate-200 whitespace-nowrap">{CURRENT_LABEL}</p>
-            <p className="text-[11px] text-slate-400 hidden sm:block max-w-[20rem] text-right">
-              {CURRENT_NOTE}
+            <p className="text-sm text-teal-200 px-3.5 py-3 break-all whitespace-pre-wrap leading-relaxed">
+              {result}
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={runCipher}
-            disabled={busy}
-            className="w-full rounded-lg bg-teal-400 text-slate-950 font-semibold py-3 hover:bg-teal-300 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-          >
-            {busy ? "Procesando…" : mode === "encrypt" ? "Encriptar texto" : "Desencriptar texto"}
-          </button>
-
-          {error && (
-            <ErrorMessage
-              tone="dark"
-              className="border border-red-900 bg-red-950/40 rounded-lg px-3.5 py-2.5"
-            >
-              {error}
-            </ErrorMessage>
-          )}
-
-          {result && (
-            <div className="rounded-lg border border-teal-900 bg-slate-950">
-              <div className="flex items-center justify-between px-3.5 py-2 border-b border-slate-800">
-                <span className="text-[11px] text-teal-400 uppercase tracking-wider">
-                  Resultado
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copy(result, "result")}
-                  className="text-[11px] text-slate-400 hover:text-teal-400 cursor-pointer"
-                >
-                  {copyLabel(statusOf("result"), "copiar", "copiado ✓")}
-                </button>
-              </div>
-              <p className="text-sm text-teal-200 px-3.5 py-3 break-all whitespace-pre-wrap leading-relaxed">
-                {result}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <p className="text-center text-[11px] text-slate-400 mt-5">
-          Todo el cifrado ocurre en tu navegador. Nada se envía a un servidor.
-        </p>
+        )}
       </div>
-      {guide}
-    </main>
+
+      <p className="text-center text-[11px] text-slate-400 mt-5">
+        Todo el cifrado ocurre en tu navegador. Nada se envía a un servidor.
+      </p>
+    </ToolPage>
   );
 }

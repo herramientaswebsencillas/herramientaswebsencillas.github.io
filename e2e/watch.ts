@@ -28,6 +28,20 @@ export async function watchPage(page: Page) {
     });
   });
 
+  // El navegador de las pruebas (chromium-headless-shell 159) cierra la
+  // pestaña al consultar si el reconocimiento de voz local está disponible
+  // (SpeechRecognition.available con processLocally); Chrome y Edge responden
+  // sin problema. Se simula la respuesta de un navegador sin ese
+  // reconocimiento. Al actualizar @playwright/test, prueba a quitarlo.
+  await page.addInitScript(() => {
+    for (const name of ["SpeechRecognition", "webkitSpeechRecognition"]) {
+      const Recognition = Reflect.get(window, name);
+      if (typeof Recognition?.available === "function") {
+        Recognition.available = async () => "unavailable";
+      }
+    }
+  });
+
   await page.route(
     (url) => url.origin !== SITE_ORIGIN,
     (route) => route.abort()

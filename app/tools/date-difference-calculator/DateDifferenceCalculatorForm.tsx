@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-
+import FieldLabel from "@/components/FieldLabel";
+import ToolPage from "@/components/ToolPage";
 import {
   PARAM_END,
   PARAM_START,
@@ -66,9 +67,7 @@ function DateField({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-bold text-slate-500 uppercase mb-1">
-        {label}
-      </label>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <input
         id={id}
         type="text"
@@ -334,15 +333,13 @@ export default function DateDifferenceCalculatorForm({
     : [];
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4 md:px-10">
-      {header}
-
+    <ToolPage header={header} guide={guide} width="5xl">
       {/* El resultado va primero en el DOM para que en móvil se lea antes que
           los controles. En escritorio ocupa dos de las tres columnas, así que
           los controles caen solos en la de la derecha; no hacen falta clases
           order-*, que además dejarían el orden de lectura por teclado o lector
           de pantalla contradiciendo al visual. */}
-      <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           {!difference ? (
             <div className="bg-surface p-8 rounded-3xl shadow-lg border border-slate-200 text-slate-500">
@@ -420,7 +417,6 @@ export default function DateDifferenceCalculatorForm({
           y el diálogo nunca se renderiza durante el prerenderizado, donde
           window.location no existe. */}
       {isDialogOpen && <CountdownLinkDialog onClose={() => setIsDialogOpen(false)} />}
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

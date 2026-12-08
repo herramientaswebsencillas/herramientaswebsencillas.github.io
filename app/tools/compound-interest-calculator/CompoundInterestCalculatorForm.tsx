@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import FieldLabel from "@/components/FieldLabel";
+import ToolPage from "@/components/ToolPage";
 import { MAX_MONTHS, calculateCompoundInterest, monthsError } from "@/lib/finance";
 
 /** `header` y `guide` son la cabecera (ToolHeader) y la guía de uso
@@ -30,22 +32,15 @@ export default function CompoundInterestCalculatorForm({
   const termError = monthsError(months);
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4 md:px-10">
-      {header}
-
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <ToolPage header={header} guide={guide} width="6xl">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="bg-surface p-8 rounded-3xl shadow-lg border border-slate-200 h-fit">
           <h2 className="text-xl font-black text-slate-800 mb-6 uppercase tracking-tight">
             Configuración
           </h2>
           <div className="space-y-4">
             <div>
-              <label
-                htmlFor="interest-1"
-                className="block text-xs font-bold text-slate-500 uppercase mb-1"
-              >
-                Inversión Inicial ($)
-              </label>
+              <FieldLabel htmlFor="interest-1">Inversión Inicial ($)</FieldLabel>
               <input
                 id="interest-1"
                 type="number"
@@ -56,12 +51,7 @@ export default function CompoundInterestCalculatorForm({
             </div>
 
             <div>
-              <label
-                htmlFor="interest-2"
-                className="block text-xs font-bold text-slate-500 uppercase mb-1"
-              >
-                Aportación Mensual ($)
-              </label>
+              <FieldLabel htmlFor="interest-2">Aportación Mensual ($)</FieldLabel>
               <input
                 id="interest-2"
                 type="number"
@@ -73,12 +63,7 @@ export default function CompoundInterestCalculatorForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label
-                  htmlFor="interest-3"
-                  className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                >
-                  Tasa Anual %
-                </label>
+                <FieldLabel htmlFor="interest-3">Tasa Anual %</FieldLabel>
                 <input
                   id="interest-3"
                   type="number"
@@ -88,12 +73,7 @@ export default function CompoundInterestCalculatorForm({
                 />
               </div>
               <div>
-                <label
-                  htmlFor="interest-4"
-                  className="block text-xs font-bold text-slate-500 uppercase mb-1"
-                >
-                  Meses
-                </label>
+                <FieldLabel htmlFor="interest-4">Meses</FieldLabel>
                 <input
                   id="interest-4"
                   type="number"
@@ -110,12 +90,7 @@ export default function CompoundInterestCalculatorForm({
             {termError && <ErrorMessage>{termError}</ErrorMessage>}
 
             <div>
-              <label
-                htmlFor="interest-5"
-                className="block text-xs font-bold text-slate-500 uppercase mb-1"
-              >
-                Frecuencia de Rendimientos
-              </label>
+              <FieldLabel htmlFor="interest-5">Frecuencia de Rendimientos</FieldLabel>
               <select
                 id="interest-5"
                 value={frequency}
@@ -232,7 +207,6 @@ export default function CompoundInterestCalculatorForm({
           </div>
         </div>
       </div>
-      {guide}
-    </main>
+    </ToolPage>
   );
 }

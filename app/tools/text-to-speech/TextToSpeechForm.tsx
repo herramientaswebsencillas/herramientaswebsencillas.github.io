@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import FieldLabel from "@/components/FieldLabel";
+import Panel from "@/components/Panel";
+import ToolPage from "@/components/ToolPage";
 import { splitIntoChunks } from "@/lib/speech";
 import VoiceInstallGuide from "./VoiceInstallGuide";
 
@@ -152,163 +155,132 @@ export default function TextToSpeechForm({
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12 px-6">
-      <div className="max-w-3xl mx-auto">
-        {header}
+    <ToolPage header={header} guide={guide} width="3xl">
+      <Panel title="🔊 Texto a voz" color="indigo">
+        {isSupported === false && (
+          <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            Tu navegador no admite la síntesis de voz. Prueba con Chrome, Edge o Safari
+            actualizados.
+          </p>
+        )}
 
-        <div className="bg-surface rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="bg-indigo-700 p-4">
-            <h2 className="text-white font-semibold flex items-center gap-2">🔊 Texto a voz</h2>
-          </div>
-          <div className="p-6 space-y-4">
-            {isSupported === false && (
-              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                Tu navegador no admite la síntesis de voz. Prueba con Chrome, Edge o Safari
-                actualizados.
-              </p>
-            )}
+        <textarea
+          className="w-full h-40 p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none text-slate-700 text-sm"
+          placeholder="Escribe o pega el texto que quieres escuchar..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
 
-            <textarea
-              className="w-full h-40 p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all resize-none text-slate-700 text-sm"
-              placeholder="Escribe o pega el texto que quieres escuchar..."
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
+        <div className="flex items-center justify-between text-xs text-slate-500">
+          <span>{text.length} caracteres</span>
+          {progress.total > 0 && (
+            <span className="text-indigo-600 font-semibold">
+              Fragmento {progress.current} de {progress.total}
+            </span>
+          )}
+        </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-500">
-              <span>{text.length} caracteres</span>
-              {progress.total > 0 && (
-                <span className="text-indigo-600 font-semibold">
-                  Fragmento {progress.current} de {progress.total}
-                </span>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="voice"
-                className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-              >
-                Voz
-              </label>
-              <select
-                id="voice"
-                value={voiceURI}
-                onChange={(e) => setVoiceURI(e.target.value)}
-                disabled={!voices.length || isSpeaking}
-                className="w-full px-4 py-2 bg-surface border border-slate-200 rounded-xl text-slate-700 text-sm font-medium shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-100 disabled:text-slate-400"
-              >
-                {voices.length === 0 && <option value="">Cargando voces disponibles...</option>}
-                {voices.map((voice) => (
-                  <option key={voice.voiceURI} value={voice.voiceURI}>
-                    {voice.name} ({voice.lang})
-                  </option>
-                ))}
-              </select>
-              {/* Las voces remotas (en Chrome, las "Google …") sintetizan el
+        <div>
+          <FieldLabel htmlFor="voice">Voz</FieldLabel>
+          <select
+            id="voice"
+            value={voiceURI}
+            onChange={(e) => setVoiceURI(e.target.value)}
+            disabled={!voices.length || isSpeaking}
+            className="w-full px-4 py-2 bg-surface border border-slate-200 rounded-xl text-slate-700 text-sm font-medium shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none disabled:bg-slate-100 disabled:text-slate-400"
+          >
+            {voices.length === 0 && <option value="">Cargando voces disponibles...</option>}
+            {voices.map((voice) => (
+              <option key={voice.voiceURI} value={voice.voiceURI}>
+                {voice.name} ({voice.lang})
+              </option>
+            ))}
+          </select>
+          {/* Las voces remotas (en Chrome, las "Google …") sintetizan el
                   texto en los servidores del proveedor, no en el equipo. */}
-              {selectedVoice && !selectedVoice.localService && (
-                <p className="mt-2 text-xs text-amber-700">
-                  Esta voz funciona en línea: tu navegador envía el texto a su proveedor para
-                  generar el audio. Elige una voz del sistema si prefieres que no salga de tu
-                  equipo.
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label
-                  htmlFor="rate"
-                  className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-                >
-                  Velocidad {rate.toFixed(1)}x
-                </label>
-                <input
-                  id="rate"
-                  type="range"
-                  min={0.5}
-                  max={2}
-                  step={0.1}
-                  value={rate}
-                  onChange={(e) => setRate(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="pitch"
-                  className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-                >
-                  Tono {pitch.toFixed(1)}
-                </label>
-                <input
-                  id="pitch"
-                  type="range"
-                  min={0}
-                  max={2}
-                  step={0.1}
-                  value={pitch}
-                  onChange={(e) => setPitch(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="volume"
-                  className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-                >
-                  Volumen {Math.round(volume * 100)}%
-                </label>
-                <input
-                  id="volume"
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={speak}
-                disabled={!isSupported || !text.trim() || isSpeaking}
-                className="flex-1 min-w-[8rem] py-3 bg-indigo-700 hover:bg-indigo-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors shadow-lg shadow-indigo-100"
-              >
-                ▶ Reproducir
-              </button>
-              <button
-                onClick={togglePause}
-                disabled={!isSpeaking}
-                className="flex-1 min-w-[8rem] py-3 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors"
-              >
-                {isPaused ? "▶ Continuar" : "⏸ Pausar"}
-              </button>
-              <button
-                onClick={stopSpeaking}
-                disabled={!isSpeaking}
-                className="flex-1 min-w-[8rem] py-3 bg-surface border border-slate-300 hover:border-red-300 hover:text-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-700 font-bold rounded-xl transition-colors"
-              >
-                ⏹ Detener
-              </button>
-            </div>
-
-            {error && <ErrorMessage className="text-center">{error}</ErrorMessage>}
-
-            <p className="text-xs text-slate-500 text-center">
-              Las voces disponibles las aporta tu sistema operativo y navegador, por lo que cambian
-              de un equipo a otro. Si falta tu idioma, revisa la guía del final de la página.
+          {selectedVoice && !selectedVoice.localService && (
+            <p className="mt-2 text-xs text-amber-700">
+              Esta voz funciona en línea: tu navegador envía el texto a su proveedor para generar el
+              audio. Elige una voz del sistema si prefieres que no salga de tu equipo.
             </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <FieldLabel htmlFor="rate">Velocidad {rate.toFixed(1)}x</FieldLabel>
+            <input
+              id="rate"
+              type="range"
+              min={0.5}
+              max={2}
+              step={0.1}
+              value={rate}
+              onChange={(e) => setRate(Number(e.target.value))}
+              className="w-full accent-indigo-600"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor="pitch">Tono {pitch.toFixed(1)}</FieldLabel>
+            <input
+              id="pitch"
+              type="range"
+              min={0}
+              max={2}
+              step={0.1}
+              value={pitch}
+              onChange={(e) => setPitch(Number(e.target.value))}
+              className="w-full accent-indigo-600"
+            />
+          </div>
+          <div>
+            <FieldLabel htmlFor="volume">Volumen {Math.round(volume * 100)}%</FieldLabel>
+            <input
+              id="volume"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
+              className="w-full accent-indigo-600"
+            />
           </div>
         </div>
 
-        <VoiceInstallGuide />
-      </div>
-      {guide}
-    </main>
+        <div className="flex flex-wrap gap-3">
+          <button
+            onClick={speak}
+            disabled={!isSupported || !text.trim() || isSpeaking}
+            className="flex-1 min-w-[8rem] py-3 bg-indigo-700 hover:bg-indigo-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors shadow-lg shadow-indigo-100"
+          >
+            ▶ Reproducir
+          </button>
+          <button
+            onClick={togglePause}
+            disabled={!isSpeaking}
+            className="flex-1 min-w-[8rem] py-3 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors"
+          >
+            {isPaused ? "▶ Continuar" : "⏸ Pausar"}
+          </button>
+          <button
+            onClick={stopSpeaking}
+            disabled={!isSpeaking}
+            className="flex-1 min-w-[8rem] py-3 bg-surface border border-slate-300 hover:border-red-300 hover:text-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-700 font-bold rounded-xl transition-colors"
+          >
+            ⏹ Detener
+          </button>
+        </div>
+
+        {error && <ErrorMessage className="text-center">{error}</ErrorMessage>}
+
+        <p className="text-xs text-slate-500 text-center">
+          Las voces disponibles las aporta tu sistema operativo y navegador, por lo que cambian de
+          un equipo a otro. Si falta tu idioma, revisa la guía del final de la página.
+        </p>
+      </Panel>
+
+      <VoiceInstallGuide />
+    </ToolPage>
   );
 }

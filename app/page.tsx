@@ -7,7 +7,7 @@ const TOOLS = CATEGORIES.flatMap((category) => category.tools);
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#f8fafc]">
+    <main className="min-h-screen bg-slate-50">
       <div className="max-w-6xl mx-auto px-4 py-16 space-y-14">
         <header className="max-w-3xl mx-auto text-center">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-slate-800 mb-3">

@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import ErrorMessage from "@/components/ErrorMessage";
+import FieldLabel from "@/components/FieldLabel";
+import Panel from "@/components/Panel";
+import ToolPage from "@/components/ToolPage";
 import { CURRENCIES, CURRENCY_CODES, ECB_CURRENCIES } from "@/lib/currencies";
 import {
   ExternalServiceError,
@@ -216,201 +219,162 @@ export default function CurrencyConverterForm({
     ));
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12 px-6">
-      <div className="max-w-4xl mx-auto">
-        {header}
-
-        {/* ----------------------------- Conversión ---------------------------- */}
-        <div className="bg-surface rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-          <div className="bg-teal-700 p-4">
-            <h2 className="text-white font-semibold flex items-center gap-2">💱 Conversión</h2>
-          </div>
-
-          <div className="p-6 space-y-5">
-            <div>
-              <label
-                htmlFor="amount"
-                className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-              >
-                Cantidad
-              </label>
-              <input
-                id="amount"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-lg font-semibold focus:ring-2 focus:ring-teal-500 outline-none transition-all"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 sm:items-end">
-              <div>
-                <label
-                  htmlFor="from"
-                  className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-                >
-                  De
-                </label>
-                <select
-                  id="from"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                  className="w-full px-4 py-3 bg-surface border border-slate-200 rounded-xl text-slate-700 font-medium shadow-sm focus:ring-2 focus:ring-teal-500 outline-none"
-                >
-                  {renderOptions()}
-                </select>
-              </div>
-
-              <button
-                onClick={swap}
-                title="Intercambiar monedas"
-                aria-label="Intercambiar monedas"
-                className="justify-self-center p-3 bg-slate-700 hover:bg-slate-600 rounded-full text-white transition-colors"
-              >
-                ⇄
-              </button>
-
-              <div>
-                <label
-                  htmlFor="to"
-                  className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1"
-                >
-                  A
-                </label>
-                <select
-                  id="to"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                  className="w-full px-4 py-3 bg-surface border border-slate-200 rounded-xl text-slate-700 font-medium shadow-sm focus:ring-2 focus:ring-teal-500 outline-none"
-                >
-                  {renderOptions()}
-                </select>
-              </div>
-            </div>
-
-            {/* Resultado */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 text-center">
-              {busy && <p className="text-slate-500 text-sm">Consultando tasas...</p>}
-
-              {!busy && failed && <ErrorMessage>{failed}</ErrorMessage>}
-
-              {missingQuote && (
-                <p className="text-amber-700 text-sm">
-                  No hay cotización disponible para este par ahora mismo.
-                </p>
-              )}
-
-              {!busy && !failed && !missingQuote && converted !== null && (
-                <>
-                  <p className="text-3xl font-bold text-slate-800 break-words">
-                    {formatAmount(converted)} <span className="text-lg text-slate-500">{to}</span>
-                  </p>
-                  {effectiveRate !== null && !sameCurrency && (
-                    <p className="text-sm text-slate-500 mt-2">
-                      1 {from} = {formatRate(effectiveRate)} {to} · 1 {to} ={" "}
-                      {formatRate(1 / effectiveRate)} {from}
-                    </p>
-                  )}
-                  {rateDate && (
-                    <p className="text-xs text-slate-500 mt-1">Tasa del {formatDate(rateDate)}</p>
-                  )}
-                </>
-              )}
-
-              {!busy && !failed && !missingQuote && converted === null && (
-                <p className="text-slate-500 text-sm">
-                  Escribe una cantidad válida para ver la conversión.
-                </p>
-              )}
-            </div>
-          </div>
+    <ToolPage header={header} guide={guide} width="4xl">
+      <Panel title="💱 Conversión" color="teal" className="mb-8">
+        <div>
+          <FieldLabel htmlFor="amount">Cantidad</FieldLabel>
+          <input
+            id="amount"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-lg font-semibold focus:ring-2 focus:ring-teal-500 outline-none transition-all"
+          />
         </div>
 
-        {/* ------------------------------ Histórico ---------------------------- */}
-        <div className="bg-surface rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="bg-slate-800 p-4">
-            <h2 className="text-white font-semibold flex items-center gap-2">
-              📈 Evolución histórica
-            </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 sm:items-end">
+          <div>
+            <FieldLabel htmlFor="from">De</FieldLabel>
+            <select
+              id="from"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              className="w-full px-4 py-3 bg-surface border border-slate-200 rounded-xl text-slate-700 font-medium shadow-sm focus:ring-2 focus:ring-teal-500 outline-none"
+            >
+              {renderOptions()}
+            </select>
           </div>
 
-          <div className="p-6 space-y-4">
-            {sameCurrency && (
-              <p className="text-sm text-slate-500 text-center py-12">
-                Elige dos monedas distintas para ver la evolución del tipo de cambio.
-              </p>
-            )}
-
-            {!sameCurrency && !chartSupported && (
-              <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
-                <p className="font-semibold mb-1">Gráfica no disponible para este par</p>
-                <p>
-                  El histórico solo existe para las 30 divisas de referencia del Banco Central
-                  Europeo, y {outsideEcb.map((code) => `${CURRENCIES[code]} (${code})`).join(" y ")}{" "}
-                  {outsideEcb.length > 1 ? "no están incluidas" : "no está incluida"}. La conversión
-                  de arriba sí funciona con normalidad.
-                </p>
-              </div>
-            )}
-
-            {chartSupported && (
-              <>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {RANGES.map((option) => (
-                    <button
-                      key={option.id}
-                      onClick={() => setRange(option.id)}
-                      className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
-                        range === option.id
-                          ? "bg-teal-700 text-white shadow-sm"
-                          : "bg-surface border border-slate-200 text-slate-600 hover:border-slate-300"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-
-                <p className="text-sm text-slate-500 text-center">
-                  {from} → {to}
-                </p>
-
-                {loadingSeries && (
-                  <p className="text-slate-500 text-sm text-center py-12">Cargando histórico...</p>
-                )}
-
-                {!loadingSeries && seriesError && (
-                  <ErrorMessage className="text-center py-12">{seriesError}</ErrorMessage>
-                )}
-
-                {!loadingSeries && !seriesError && (
-                  <RateChart points={series} from={from} to={to} />
-                )}
-              </>
-            )}
-          </div>
-        </div>
-
-        <p className="text-xs text-slate-500 text-center mt-6 max-w-2xl mx-auto">
-          Tasas de referencia diarias publicadas por bancos centrales vía{" "}
-          <a
-            href="https://frankfurter.dev/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold underline-offset-2 hover:text-teal-600 hover:underline"
+          <button
+            onClick={swap}
+            title="Intercambiar monedas"
+            aria-label="Intercambiar monedas"
+            className="justify-self-center p-3 bg-slate-700 hover:bg-slate-600 rounded-full text-white transition-colors"
           >
-            Frankfurter
-          </a>
-          . Los pares que no incluyen el dólar se calculan cruzando ambas cotizaciones sobre él. No
-          son precios de mercado en tiempo real ni incluyen las comisiones de tu banco, así que
-          sirven para orientarte, no para operar. Solo se envía el par consultado, ningún dato
-          personal.
-        </p>
-      </div>
-      {guide}
-    </main>
+            ⇄
+          </button>
+
+          <div>
+            <FieldLabel htmlFor="to">A</FieldLabel>
+            <select
+              id="to"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="w-full px-4 py-3 bg-surface border border-slate-200 rounded-xl text-slate-700 font-medium shadow-sm focus:ring-2 focus:ring-teal-500 outline-none"
+            >
+              {renderOptions()}
+            </select>
+          </div>
+        </div>
+
+        {/* Resultado */}
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 text-center">
+          {busy && <p className="text-slate-500 text-sm">Consultando tasas...</p>}
+
+          {!busy && failed && <ErrorMessage>{failed}</ErrorMessage>}
+
+          {missingQuote && (
+            <p className="text-amber-700 text-sm">
+              No hay cotización disponible para este par ahora mismo.
+            </p>
+          )}
+
+          {!busy && !failed && !missingQuote && converted !== null && (
+            <>
+              <p className="text-3xl font-bold text-slate-800 break-words">
+                {formatAmount(converted)} <span className="text-lg text-slate-500">{to}</span>
+              </p>
+              {effectiveRate !== null && !sameCurrency && (
+                <p className="text-sm text-slate-500 mt-2">
+                  1 {from} = {formatRate(effectiveRate)} {to} · 1 {to} ={" "}
+                  {formatRate(1 / effectiveRate)} {from}
+                </p>
+              )}
+              {rateDate && (
+                <p className="text-xs text-slate-500 mt-1">Tasa del {formatDate(rateDate)}</p>
+              )}
+            </>
+          )}
+
+          {!busy && !failed && !missingQuote && converted === null && (
+            <p className="text-slate-500 text-sm">
+              Escribe una cantidad válida para ver la conversión.
+            </p>
+          )}
+        </div>
+      </Panel>
+
+      <Panel title="📈 Evolución histórica">
+        {sameCurrency && (
+          <p className="text-sm text-slate-500 text-center py-12">
+            Elige dos monedas distintas para ver la evolución del tipo de cambio.
+          </p>
+        )}
+
+        {!sameCurrency && !chartSupported && (
+          <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+            <p className="font-semibold mb-1">Gráfica no disponible para este par</p>
+            <p>
+              El histórico solo existe para las 30 divisas de referencia del Banco Central Europeo,
+              y {outsideEcb.map((code) => `${CURRENCIES[code]} (${code})`).join(" y ")}{" "}
+              {outsideEcb.length > 1 ? "no están incluidas" : "no está incluida"}. La conversión de
+              arriba sí funciona con normalidad.
+            </p>
+          </div>
+        )}
+
+        {chartSupported && (
+          <>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {RANGES.map((option) => (
+                <button
+                  key={option.id}
+                  onClick={() => setRange(option.id)}
+                  className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                    range === option.id
+                      ? "bg-teal-700 text-white shadow-sm"
+                      : "bg-surface border border-slate-200 text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            <p className="text-sm text-slate-500 text-center">
+              {from} → {to}
+            </p>
+
+            {loadingSeries && (
+              <p className="text-slate-500 text-sm text-center py-12">Cargando histórico...</p>
+            )}
+
+            {!loadingSeries && seriesError && (
+              <ErrorMessage className="text-center py-12">{seriesError}</ErrorMessage>
+            )}
+
+            {!loadingSeries && !seriesError && <RateChart points={series} from={from} to={to} />}
+          </>
+        )}
+      </Panel>
+
+      <p className="text-xs text-slate-500 text-center mt-6 max-w-2xl mx-auto">
+        Tasas de referencia diarias publicadas por bancos centrales vía{" "}
+        <a
+          href="https://frankfurter.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold underline-offset-2 hover:text-teal-600 hover:underline"
+        >
+          Frankfurter
+        </a>
+        . Los pares que no incluyen el dólar se calculan cruzando ambas cotizaciones sobre él. No
+        son precios de mercado en tiempo real ni incluyen las comisiones de tu banco, así que sirven
+        para orientarte, no para operar. Solo se envía el par consultado, ningún dato personal.
+      </p>
+    </ToolPage>
   );
 }
